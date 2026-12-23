@@ -6,11 +6,10 @@ for(const b of document.querySelectorAll('.copy'))b.onclick=async()=>{let ok=tru
 // Jour et nuit
 $('.mode').onclick=()=>{const d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch{}};
 // Étapes cochées, gardées dans ce navigateur
-const ol=$('main #installation + .steps');
-if(ol){const key='etapes:'+location.pathname.split('/').pop(),li=[...ol.children];let set=new Set();try{set=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+document.querySelectorAll('main .steps').forEach((ol,z)=>{if(ol.children.length<3)return;const key='etapes:'+location.pathname.split('/').pop()+(ol.id?'#'+ol.id:''),li=[...ol.children];let set=new Set();try{set=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
  const bar=document.createElement('p');bar.className='prog';bar.innerHTML='<span role="status"></span><i></i>';ol.before(bar);
  const upd=()=>{let n=0;li.forEach((l,i)=>{const o=set.has(i);n+=o;l.classList.toggle('did',o);l.lastChild.setAttribute('aria-pressed',o);l.lastChild.textContent=o?'Fait':'Marquer comme fait'});bar.firstChild.textContent=n===li.length?'Terminé, bravo !':n+' étape'+(n>1?'s':'')+' sur '+li.length;bar.lastChild.style.setProperty('--p',n/li.length*100+'%')};
- li.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.className='ok';b.onclick=()=>{set.has(i)?set.delete(i):set.add(i);try{localStorage.setItem(key,JSON.stringify([...set]))}catch{}upd()};l.append(b)});upd()}
+ li.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.className='ok';b.onclick=()=>{set.has(i)?set.delete(i):set.add(i);try{localStorage.setItem(key,JSON.stringify([...set]))}catch{}upd()};l.append(b)});upd()});
 // Numéro de version à jour (la valeur écrite dans la page reste si GitHub ne répond pas)
 const fillV=()=>{for(const d of document.querySelectorAll('[data-repo]'))if(!d.done&&d.offsetParent){d.done=1;fetch('https://api.github.com/repos/Dujonkev/'+d.dataset.repo+'/releases/latest').then(r=>r.ok?r.json():null).then(j=>{if(j&&/^v?\d[\w.-]*$/.test(j.tag_name))d.textContent=j.tag_name.replace(/^v/,'')}).catch(()=>{})}};
 // Navigation de l'aperçu en une seule page
