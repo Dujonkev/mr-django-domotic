@@ -3,6 +3,14 @@ const ITEMS=[{"n": "Palm Bus", "s": "palmbus", "t": "4 MIN", "p": "M18,11H6V6H18
 const $=(s,r=document)=>r.querySelector(s), still=matchMedia('(prefers-reduced-motion:reduce)');
 // Copier
 for(const b of document.querySelectorAll('.copy'))b.onclick=async()=>{let ok=true;const t=b.parentNode.querySelector('code');try{await navigator.clipboard.writeText(t.textContent)}catch{ok=false;const r=document.createRange();r.selectNodeContents(t);const s=getSelection();s.removeAllRanges();s.addRange(r)}b.textContent=ok?'Copié':'Sélectionné';setTimeout(()=>b.textContent='Copier',1800)};
+// Jour et nuit
+$('.mode').onclick=()=>{const d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch{}};
+// Étapes cochées, gardées dans ce navigateur
+const ol=$('main #installation + .steps');
+if(ol){const key='etapes:'+location.pathname.split('/').pop(),li=[...ol.children];let set=new Set();try{set=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+ const bar=document.createElement('p');bar.className='prog';bar.innerHTML='<span role="status"></span><i></i>';ol.before(bar);
+ const upd=()=>{let n=0;li.forEach((l,i)=>{const o=set.has(i);n+=o;l.classList.toggle('did',o);l.lastChild.setAttribute('aria-pressed',o);l.lastChild.textContent=o?'Fait':'Marquer comme fait'});bar.firstChild.textContent=n===li.length?'Terminé, bravo !':n+' étape'+(n>1?'s':'')+' sur '+li.length;bar.lastChild.style.setProperty('--p',n/li.length*100+'%')};
+ li.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.className='ok';b.onclick=()=>{set.has(i)?set.delete(i):set.add(i);try{localStorage.setItem(key,JSON.stringify([...set]))}catch{}upd()};l.append(b)});upd()}
 // Numéro de version à jour (la valeur écrite dans la page reste si GitHub ne répond pas)
 const fillV=()=>{for(const d of document.querySelectorAll('[data-repo]'))if(!d.done&&d.offsetParent){d.done=1;fetch('https://api.github.com/repos/Dujonkev/'+d.dataset.repo+'/releases/latest').then(r=>r.ok?r.json():null).then(j=>{if(j&&/^v?\d[\w.-]*$/.test(j.tag_name))d.textContent=j.tag_name.replace(/^v/,'')}).catch(()=>{})}};
 // Navigation de l'aperçu en une seule page
@@ -18,10 +26,12 @@ if(cv){
  const frame=()=>{const d=o.getImageData(0,0,N,N).data,f=[];for(let i=0;i<N*N;i++)f.push(d[i*4+3]>120?`rgb(${d[i*4]},${d[i*4+1]},${d[i*4+2]})`:'#1c1d22');return f};
  const dots=(f,from,to)=>{for(let c=from;c<to;c++){x.fillStyle='#050506';x.fillRect(c*S,0,S,cv.height);for(let r=0;r<N;r++){x.fillStyle=f[r*N+c];x.beginPath();x.arc((c+.5)*S,(r+.5)*S,S*.4,0,7);x.fill()}}};
  const put=f=>{cancelAnimationFrame(raf);if(still.matches||!cur){cur=f;return dots(f,0,N)}cur=f;let c=0;const step=()=>{const n=Math.min(N,c+4);dots(f,c,n);c=n;if(c<N)raf=requestAnimationFrame(step)};step()};
- const item=i=>{k=i;const t=ITEMS[i];o.clearRect(0,0,N,N);o.save();o.translate(14,4);o.scale(1.5,1.5);o.fillStyle=bright(t.c);o.fill(new Path2D(t.p));o.restore();text(t.t,49,8,YEL);put(frame());cv.setAttribute('aria-label','Écran LED : '+t.n+', '+t.t);
+ const item=i=>{k=i;const t=ITEMS[i];o.clearRect(0,0,N,N);o.save();o.translate(14,4);o.scale(1.5,1.5);o.fillStyle=bright(t.c);o.fill(new Path2D(t.p));o.restore();text(t.t,49,8,YEL);put(frame());$('.bag').style.setProperty('--glow',bright(t.c));cv.setAttribute('aria-label','Écran LED : '+t.n+', '+t.t);
   document.querySelectorAll('.tabs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));const a=$('#now');a.hidden=false;a.textContent='Voir le tuto '+t.n;a.href=pages.length?'#p-'+t.s:t.s+'.html'};
  const say=s=>{const L=[];for(let w of s.trim().split(/\s+/)){while([...w].length>8){L.push([...w].slice(0,8).join(''));w=[...w].slice(8).join('')}const p=L.at(-1);if(p&&[...p].length+[...w].length<8)L[L.length-1]=p+' '+w;else L.push(w)}
   o.clearRect(0,0,N,N);const z=L.length<3&&L.every(l=>[...l].length<5)?16:8,h=z+4,n=L.slice(0,5);let y=Math.floor((N-n.length*h+4)/2);n.forEach((l,i)=>text(l,y+i*h,z,i%2?'#fff':YEL));put(frame());cv.setAttribute('aria-label','Écran LED : '+s);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',false));$('#now').hidden=true};
+ const hero=$('.hero'),bag=$('.bag');
+ if(!still.matches&&matchMedia('(hover:hover)').matches){hero.addEventListener('pointermove',e=>{const r=bag.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/innerWidth,y=(e.clientY-r.top-r.height/2)/innerHeight;bag.style.setProperty('--ry',(x*34).toFixed(1)+'deg');bag.style.setProperty('--rx',(-y*22).toFixed(1)+'deg')});hero.addEventListener('pointerleave',()=>{bag.style.removeProperty('--ry');bag.style.removeProperty('--rx')})}
  const stop=()=>clearInterval(timer);
  document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>{stop();item(i)});
  $('#say').onsubmit=e=>{e.preventDefault();stop();const m=$('#msg');say(m.value||m.placeholder)};
