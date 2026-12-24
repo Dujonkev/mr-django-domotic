@@ -10,8 +10,14 @@ document.querySelectorAll('main .steps').forEach((ol,z)=>{if(ol.children.length<
  const bar=document.createElement('p');bar.className='prog';bar.innerHTML='<span role="status"></span><i></i>';ol.before(bar);
  const upd=()=>{let n=0;li.forEach((l,i)=>{const o=set.has(i);n+=o;l.classList.toggle('did',o);l.lastChild.setAttribute('aria-pressed',o);l.lastChild.textContent=o?'Fait':'Marquer comme fait'});bar.firstChild.textContent=n===li.length?'Terminé, bravo !':n+' étape'+(n>1?'s':'')+' sur '+li.length;bar.lastChild.style.setProperty('--p',n/li.length*100+'%')};
  li.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.className='ok';b.onclick=()=>{set.has(i)?set.delete(i):set.add(i);try{localStorage.setItem(key,JSON.stringify([...set]))}catch{}upd()};l.append(b)});upd()});
-// Numéro de version à jour (la valeur écrite dans la page reste si GitHub ne répond pas)
-const fillV=()=>{for(const d of document.querySelectorAll('[data-repo]'))if(!d.done&&d.offsetParent){d.done=1;fetch('https://api.github.com/repos/Dujonkev/'+d.dataset.repo+'/releases/latest').then(r=>r.ok?r.json():null).then(j=>{if(j&&/^v?\d[\w.-]*$/.test(j.tag_name))d.textContent=j.tag_name.replace(/^v/,'')}).catch(()=>{})}};
+// Numéro de version à jour, gardé 6 h (la valeur écrite dans la page reste si GitHub ne répond pas)
+const fillV=()=>{for(const d of document.querySelectorAll('[data-repo]'))if(!d.done&&d.offsetParent){d.done=1;const key='version:'+d.dataset.repo,put=t=>{if(/^v?\d[\w.-]*$/.test(t))d.textContent=t.replace(/^v/,'')};let c=null;try{c=JSON.parse(localStorage.getItem(key))}catch{}
+ if(c&&Date.now()-c.d<216e5){put(c.t);continue}
+ fetch('https://api.github.com/repos/Dujonkev/'+d.dataset.repo+'/releases/latest').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;put(j.tag_name);try{localStorage.setItem(key,JSON.stringify({t:j.tag_name,d:Date.now()}))}catch{}}).catch(()=>{})}};
+// Filtres des intégrations
+for(const b of document.querySelectorAll('.filtres button'))b.onclick=()=>{for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);for(const c of document.querySelectorAll('.card[data-cat]'))c.hidden=!!b.dataset.f&&c.dataset.cat!==b.dataset.f;fillV()};
+// Copier le lien HACS
+for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{const t=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Lien copié'}catch{b.textContent=b.dataset.copy}setTimeout(()=>b.textContent=t,2500)};
 // Navigation de l'aperçu en une seule page
 const pages=[...document.querySelectorAll('.page')];
 if(pages.length){const go=()=>{const id=location.hash.slice(1),el=id&&document.getElementById(id),p=pages.find(x=>x.dataset.page===id)||(el&&el.closest('.page'))||pages[0];pages.forEach(x=>x.hidden=x!==p);document.title=p.dataset.title;if(el)el.scrollIntoView();else scrollTo({top:0,behavior:'instant'});fillV()};addEventListener('hashchange',go);go()}else fillV();

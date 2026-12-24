@@ -8,6 +8,8 @@ Site de présentation de mes intégrations Home Assistant, avec un tuto pour cha
 - une page `.html` par intégration
 - `style.css`, `app.js` : apparence et écran LED
 
+Les numéros de version viennent de GitHub (dernière release) et restent 6 h en mémoire dans le navigateur. La valeur écrite dans la page sert de secours.
+
 Site statique, sans compilation : il est servi tel quel par GitHub Pages, depuis la branche `main`.
 
 ## Images
