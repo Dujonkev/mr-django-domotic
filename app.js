@@ -16,7 +16,7 @@ const fillV=()=>{for(const d of document.querySelectorAll('[data-repo]'))if(!d.d
  fetch('https://api.github.com/repos/Dujonkev/'+d.dataset.repo+'/releases/latest').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;put(j.tag_name);try{localStorage.setItem(key,JSON.stringify({t:j.tag_name,d:Date.now()}))}catch{}}).catch(()=>{})}};
 // Filtres des intégrations
 for(const b of document.querySelectorAll('.filtres button'))b.onclick=()=>{for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);for(const c of document.querySelectorAll('.card[data-cat]'))c.hidden=!!b.dataset.f&&c.dataset.cat!==b.dataset.f;fillV()};
-// Copier le lien HACS
+// Copier le lien
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{const t=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Lien copié'}catch{b.textContent=b.dataset.copy}setTimeout(()=>b.textContent=t,2500)};
 // Navigation de l'aperçu en une seule page
 const pages=[...document.querySelectorAll('.page')];
