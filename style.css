@@ -243,3 +243,77 @@ body{transition:background-color .35s var(--ease),color .35s var(--ease)}
 
 @media(max-width:900px){.hero .wrap{padding-block:44px 56px}.zero .two{grid-template-columns:minmax(0,1fr);gap:28px}}
 @media(max-width:600px){.hero .wrap{padding-block:34px 44px}.hero-scrim{background:linear-gradient(180deg,rgba(255,252,244,.92) 0%,rgba(255,248,232,.78) 54%,rgba(255,246,225,.42) 100%)}[data-theme=dark] .hero-scrim{background:linear-gradient(180deg,rgba(8,13,32,.92) 0%,rgba(10,17,42,.78) 54%,rgba(6,10,26,.55) 100%)}}
+
+/* Finitions visuelles, profondeur et UX — v7 */
+.logo{display:inline-flex;align-items:center;gap:10px}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:var(--sea);box-shadow:0 0 0 3px color-mix(in srgb,var(--sea) 25%,transparent),0 0 12px var(--sea);flex:none}
+[data-theme=dark] .logo-dot{background:var(--sun);box-shadow:0 0 0 3px rgba(255,210,31,.22),0 0 14px var(--sun)}
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:24px 0 0;padding:0}
+.hero-stats li{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.72);backdrop-filter:blur(10px);border:1px solid rgba(20,33,61,.12);font-size:.92rem;font-weight:600;color:var(--ink);box-shadow:0 6px 18px -12px rgba(0,0,0,.28)}
+.hero-stats strong{font-family:Gabarito,system-ui,sans-serif;font-weight:800;color:var(--sea)}
+[data-theme=dark] .hero-stats li{background:rgba(12,18,41,.68);border-color:rgba(255,255,255,.15);color:#eef2fc}
+[data-theme=dark] .hero-stats strong{color:var(--sun)}
+.tabs{max-width:308px;gap:4px}
+.tabs button{width:42px;height:42px}
+
+/* Cartes d'intégrations plus tactiles & profondes */
+.card{background:linear-gradient(155deg,color-mix(in srgb,var(--c) 88%,#fff 12%) 0%,var(--c) 46%,color-mix(in srgb,var(--c) 76%,#000 24%) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),var(--shadow-card);border:1px solid rgba(255,255,255,.12)}
+.card:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 24px 48px -22px color-mix(in srgb,var(--c) 65%,#000)}
+.card>img{box-shadow:0 -4px 32px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.14)}
+.filtres button{display:inline-flex;align-items:center;gap:7px}
+.fcount{font-size:.82rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--soft)}
+.filtres [aria-pressed=true] .fcount{background:rgba(255,255,255,.22);color:inherit}
+[data-theme=dark] .filtres [aria-pressed=true] .fcount{background:rgba(20,33,61,.18)}
+.reset-btn{min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:600 .92rem Gabarito,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
+.reset-btn:hover{border-color:var(--sea);background:var(--chip)}
+.empty-results button{margin-top:12px}
+
+/* Sections Testeurs, Étapes, Applis, Badges & Café */
+.test .two{gap:24px}
+.test .two>div{padding:24px 26px;border:1px solid var(--line);border-top:4px solid var(--sea);border-radius:20px;background:var(--bg);box-shadow:var(--shadow-card);transition:transform .2s var(--ease),box-shadow .2s}
+.test .two>div:hover{transform:translateY(-3px)}
+[data-theme=dark] .test .two>div{background:var(--dash)}
+.short{display:grid;gap:12px}
+.short li{padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:var(--bg);box-shadow:0 6px 20px -16px rgba(0,0,0,.35);align-items:center}
+[data-theme=dark] .short li{background:var(--dash)}
+.short li::before{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--sun);color:#14213d;font-size:1.25rem}
+.apps figure{transition:transform .22s var(--ease),box-shadow .22s}
+.apps figure:hover{transform:translateY(-4px);box-shadow:0 22px 44px -24px rgba(14,24,48,.48)}
+.eyebrow{display:inline-block;margin-bottom:12px;padding:5px 12px;border-radius:999px;font:700 .82rem Gabarito,sans-serif;letter-spacing:.03em;text-transform:uppercase;background:rgba(255,255,255,.16);color:inherit;border:1px solid rgba(255,255,255,.24)}
+.ava .eyebrow{background:var(--chip);color:var(--sea);border-color:var(--line)}
+.cafe{background:linear-gradient(135deg,#ffd21f 0%,#ffb703 100%)}
+[data-theme=dark] .cafe{background:linear-gradient(135deg,#192347 0%,#121a36 100%);color:#eef2fc;border-block:1px solid rgba(255,210,31,.28)}
+[data-theme=dark] .cafe .btn{background:var(--sun);border-color:var(--sun);color:#14213d}
+[data-theme=dark] .cafe .btn:hover{background:#ffe063}
+
+/* Bouton retour en haut */
+.to-top{position:fixed;right:22px;bottom:22px;z-index:20;display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--line);border-radius:50%;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);color:var(--ink);box-shadow:0 12px 28px -12px rgba(0,0,0,.45);cursor:pointer;transition:transform .2s var(--ease),background .2s,border-color .2s}
+.to-top:hover{transform:translateY(-3px);border-color:var(--sea);background:var(--fill);color:var(--on)}
+@media(hover:none){.test .two>div:hover,.apps figure:hover,.to-top:hover{transform:none}}
+@media(max-width:600px){.hero-stats{gap:8px}.hero-stats li{font-size:.85rem;padding:6px 11px}.to-top{right:14px;bottom:14px;width:44px;height:44px}}
+
+/* Badges GitHub en direct — v8 */
+.gh-badges{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+.gh-badges a{display:inline-flex;border-radius:5px;overflow:hidden;line-height:0;transition:transform .15s var(--ease),opacity .15s}
+.gh-badges a:hover{transform:translateY(-1px);opacity:.92}
+.gh-badges img{height:20px;width:auto;display:block}
+.card .gh-badges{margin:2px 0 10px}
+.card .gh-badges img{height:18px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.apps .gh-badges{margin:8px 0 12px}
+.repos{background:var(--dash);padding-block:72px;border-top:1px solid var(--line)}
+.repos-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:32px}
+.repos .eyebrow{background:var(--chip);color:var(--sea);border-color:var(--line)}
+.profile-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.profile-badges a{display:inline-flex;border-radius:6px;overflow:hidden;line-height:0;box-shadow:0 4px 12px -6px rgba(0,0,0,.35)}
+.profile-badges img{height:24px;width:auto}
+.repo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.repo-card{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:var(--shadow-card);transition:transform .2s var(--ease),border-color .2s}
+.repo-card:hover{transform:translateY(-3px);border-color:var(--sea)}
+.repo-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.repo-top strong{font-family:Gabarito,system-ui,sans-serif;font-size:1.1rem;font-weight:800}
+.repo-top a{color:var(--ink);text-decoration:none}
+.repo-top a:hover{color:var(--sea);text-decoration:underline}
+.repo-slug{font:.82rem Mono,monospace;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repo-card .gh-badges{margin:0}
+@media(max-width:960px){.repo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.repos{padding-block:52px}.repo-grid{grid-template-columns:minmax(0,1fr)}}

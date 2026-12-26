@@ -15,12 +15,57 @@ const fillV=()=>{for(const d of document.querySelectorAll('[data-repo]'))if(!d.d
  if(c&&Date.now()-c.d<216e5){put(c.t);continue}
  fetch('https://api.github.com/repos/Dujonkev/'+d.dataset.repo+'/releases/latest').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;put(j.tag_name);try{localStorage.setItem(key,JSON.stringify({t:j.tag_name,d:Date.now()}))}catch{}}).catch(()=>{})}};
 // Filtres et recherche des intégrations
-const cards=[...document.querySelectorAll('.card[data-cat]')],search=$('#integration-search'),count=$('#integration-count');
+const cards=[...document.querySelectorAll('.card[data-cat]')],search=$('#integration-search'),count=$('#integration-count'),resetBtn=$('#integration-reset'),filterBtns=[...document.querySelectorAll('.filtres button')];
 let category='';
-const updateCards=()=>{const q=(search?.value||'').trim().toLocaleLowerCase('fr');let visible=0;cards.forEach(c=>{const matchCat=!category||c.dataset.cat===category,matchText=!q||c.textContent.toLocaleLowerCase('fr').includes(q);const show=matchCat&&matchText;c.hidden=!show;if(show)visible++});if(count)count.textContent=visible+' / '+cards.length+' intégrations affichées'+(q?' · recherche active':'');let empty=$('.empty-results');if(!visible&&!empty){empty=document.createElement('p');empty.className='empty-results';empty.textContent='Aucune intégration ne correspond. Essaie un autre mot-clé ou une autre catégorie.';$('.grid')?.append(empty)}if(empty)empty.hidden=!!visible;fillV()};
-for(const b of document.querySelectorAll('.filtres button'))b.onclick=()=>{category=b.dataset.f||'';for(const x of b.parentNode.children)x.setAttribute('aria-pressed',String(x===b));updateCards()};
+for(const b of filterBtns){const f=b.dataset.f||'';const n=f?cards.filter(c=>c.dataset.cat===f).length:cards.length;const s=document.createElement('span');s.className='fcount';s.textContent=n;b.append(s)}
+const resetFilters=()=>{category='';if(search)search.value='';for(const x of filterBtns)x.setAttribute('aria-pressed',String(!x.dataset.f));updateCards()};
+const updateCards=()=>{const q=(search?.value||'').trim().toLocaleLowerCase('fr');let visible=0;cards.forEach(c=>{const matchCat=!category||c.dataset.cat===category,matchText=!q||c.textContent.toLocaleLowerCase('fr').includes(q);const show=matchCat&&matchText;c.hidden=!show;if(show)visible++});if(count)count.textContent=visible+' / '+cards.length+' intégrations affichées'+(q?' · recherche active':'');if(resetBtn)resetBtn.hidden=!(category||q);let empty=$('.empty-results');if(!visible&&!empty){empty=document.createElement('div');empty.className='empty-results';empty.innerHTML='<p>Aucune intégration ne correspond. Essaie un autre mot-clé ou une autre catégorie.</p><button type="button" class="btn small">Réinitialiser les filtres</button>';empty.querySelector('button').onclick=resetFilters;$('.grid')?.append(empty)}if(empty)empty.hidden=!!visible;fillV()};
+for(const b of filterBtns)b.onclick=()=>{category=b.dataset.f||'';for(const x of filterBtns)x.setAttribute('aria-pressed',String(x===b));updateCards()};
+if(resetBtn)resetBtn.onclick=resetFilters;
 search?.addEventListener('input',updateCards);
 updateCards();
+// Bouton retour en haut
+const toTop=$('#to-top');
+if(toTop){const syncTop=()=>{toTop.hidden=scrollY<520};addEventListener('scroll',syncTop,{passive:true});syncTop();toTop.onclick=()=>scrollTo({top:0,behavior:still.matches?'instant':'smooth'})}
+// Badges GitHub en direct (cartes, applis Android, Ava Scenes & grille complète)
+const mkBadge=(url,img,alt)=>`<a href="${url}" target="_blank" rel="noopener"><img src="${img}" alt="${alt}" loading="lazy" decoding="async"></a>`;
+const ghUrl=r=>'https://github.com/Dujonkev/'+r;
+const cardBadges=r=>{const u=ghUrl(r);return[
+ mkBadge(u+'/stargazers',`https://img.shields.io/github/stars/Dujonkev/${r}?style=flat-square&label=%E2%98%85&color=ffd21f&labelColor=14213d`,'Étoiles GitHub'),
+ mkBadge(u+'/releases',`https://img.shields.io/github/downloads/Dujonkev/${r}/total?style=flat-square&label=DL&color=0f7a67&labelColor=14213d`,'Téléchargements'),
+ mkBadge(u+'/commits',`https://img.shields.io/github/last-commit/Dujonkev/${r}?style=flat-square&label=MAJ&color=26375f&labelColor=14213d`,'Dernier commit'),
+ mkBadge(u,`https://img.shields.io/github/license/Dujonkev/${r}?style=flat-square&label=Licence&color=1b55a8&labelColor=14213d`,'Licence')
+].join('')};
+const fullBadges=(r,hacs,hasRel=true,hasLic=true)=>{const u=ghUrl(r);const list=[
+ mkBadge(u+'/stargazers',`https://img.shields.io/github/stars/Dujonkev/${r}?style=flat-square&label=Stars&color=ffd21f&labelColor=14213d`,'Étoiles GitHub'),
+ mkBadge(u+'/network/members',`https://img.shields.io/github/forks/Dujonkev/${r}?style=flat-square&label=Forks&color=5a3bb0&labelColor=14213d`,'Forks'),
+ mkBadge(u+'/commits',`https://img.shields.io/github/last-commit/Dujonkev/${r}?style=flat-square&label=MAJ&color=26375f&labelColor=14213d`,'Dernier commit'),
+ mkBadge(u+'/issues',`https://img.shields.io/github/issues/Dujonkev/${r}?style=flat-square&label=Issues&color=c2410c&labelColor=14213d`,'Issues ouvertes')
+];if(hasRel){list.unshift(mkBadge(u+'/releases/latest',`https://img.shields.io/github/v/release/Dujonkev/${r}?style=flat-square&label=Release&color=0b5fa5&labelColor=14213d`,'Dernière release'));list.splice(3,0,mkBadge(u+'/releases',`https://img.shields.io/github/downloads/Dujonkev/${r}/total?style=flat-square&label=DL&color=0f7a67&labelColor=14213d`,'Téléchargements'))}else{list.push(mkBadge(u,`https://img.shields.io/github/repo-size/Dujonkev/${r}?style=flat-square&label=Taille&color=0f7a67&labelColor=14213d`,'Taille du dépôt'))}if(hasLic)list.push(mkBadge(u,`https://img.shields.io/github/license/Dujonkev/${r}?style=flat-square&label=Licence&color=1b55a8&labelColor=14213d`,'Licence'));if(hacs)list.unshift(mkBadge(u,`https://img.shields.io/badge/HACS-${hacs}-41BDF5?style=flat-square&labelColor=14213d`,'HACS '+hacs));return list.join('')};
+for(const c of cards){const i=c.querySelector('[data-repo]'),tags=c.querySelector('.tags');if(i&&tags){const box=document.createElement('span');box.className='gh-badges';box.innerHTML=cardBadges(i.dataset.repo);tags.after(box)}}
+for(const fig of document.querySelectorAll('.apps figure')){const a=fig.querySelector('a[href*="github.com/Dujonkev/"]');if(a){const m=a.href.match(/github\.com\/Dujonkev\/([^/]+)/);if(m){const r=m[1],u=ghUrl(r),box=document.createElement('div');box.className='gh-badges';box.innerHTML=mkBadge(u+'/releases/latest',`https://img.shields.io/github/v/release/Dujonkev/${r}?style=flat-square&label=APK&color=0b5fa5&labelColor=14213d`,'Version APK')+mkBadge(u+'/releases',`https://img.shields.io/github/downloads/Dujonkev/${r}/total?style=flat-square&label=T%C3%A9l%C3%A9chargements&color=0f7a67&labelColor=14213d`,'Téléchargements APK')+mkBadge(u+'/stargazers',`https://img.shields.io/github/stars/Dujonkev/${r}?style=flat-square&label=%E2%98%85&color=ffd21f&labelColor=14213d`,'Étoiles GitHub');fig.querySelector('h3')?.after(box)}}}
+for(const el of document.querySelectorAll('[data-gh-badges]'))el.innerHTML=fullBadges(el.dataset.ghBadges,'',false,true);
+const repoGrid=$('#repo-badges-grid');
+if(repoGrid){const REPOS=[
+ ['Palm Bus','palmbus','Default','palmbus.html',true,true],
+ ['Tractive Plus','tractive-plus','Default','tractive-plus.html',true,true],
+ ['Gilet chauffant','heating-vest','Default','gilet-chauffant.html',true,true],
+ ['Pet Manager','pet-manager-home-assistant','Custom','pet-manager.html',true,true],
+ ['Ma tournée','ma-tournee','Custom','ma-tournee.html',true,true],
+ ['Sac à dos LED','loy-backpack','Custom','sac-led.html',true,true],
+ ['SFR Box Plus','sfr-box-plus','Custom','sfr-box-plus.html',true,true],
+ ['Light Sync Plus','light-sync-plus','Custom','light-sync-plus.html',true,true],
+ ['Comelit Intercom','home_assistant_comelit_intercom','Custom','comelit-intercom.html',true,true],
+ ['Frigo Guard','frigo-guard','Custom','frigo-guard.html',true,true],
+ ['Capteur Watch','capteur-watch','Custom','capteur-watch.html',true,true],
+ ['Qui est où','qui-est-ou','Custom','qui-est-ou.html',true,true],
+ ['Carnet deux-roues','carnet-deux-roues','Custom','carnet-deux-roues.html',true,true],
+ ['Plan 3D Maison','plan-3d-maison','Custom','plan-3d-maison.html',true,true],
+ ['Ma Santé','Ma-sante','Custom','ma-sante.html',true,true],
+ ['Ava Scenes','ava-scenes','','ava-scenes.html',false,true],
+ ['Mr Django Domotic','mr-django-domotic','','https://github.com/Dujonkev/mr-django-domotic',false,false],
+ ['Dash Home','Dash-Home','','https://github.com/Dujonkev/Dash-Home',false,true]
+];repoGrid.innerHTML=REPOS.map(([name,slug,hacs,href,hasRel,hasLic])=>`<article class="repo-card"><div class="repo-top"><strong><a href="${href}">${name}</a></strong><a class="repo-slug" href="${ghUrl(slug)}" target="_blank" rel="noopener">Dujonkev/${slug}</a></div><div class="gh-badges">${fullBadges(slug,hacs,hasRel,hasLic)}</div></article>`).join('')}
 // Copier le lien
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{const t=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Lien copié'}catch{b.textContent=b.dataset.copy}setTimeout(()=>b.textContent=t,2500)};
 // Navigation de l'aperçu en une seule page
