@@ -4,7 +4,7 @@ const $=(s,r=document)=>r.querySelector(s), still=matchMedia('(prefers-reduced-m
 // Copier
 for(const b of document.querySelectorAll('.copy'))b.onclick=async()=>{let ok=true;const t=b.parentNode.querySelector('code');try{await navigator.clipboard.writeText(t.textContent)}catch{ok=false;const r=document.createRange();r.selectNodeContents(t);const s=getSelection();s.removeAllRanges();s.addRange(r)}b.textContent=ok?'Copié':'Sélectionné';setTimeout(()=>b.textContent='Copier',1800)};
 // Jour et nuit
-$('.mode').onclick=()=>{const d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch{}};
+const mode=$('.mode'),root=document.documentElement;const syncMode=()=>{if(mode){const dark=root.dataset.theme==='dark';mode.setAttribute('aria-pressed',String(dark));mode.setAttribute('title',dark?'Passer au thème jour':'Passer au thème nuit')}};syncMode();if(mode)mode.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('theme',t)}catch{}syncMode()};
 // Étapes cochées, gardées dans ce navigateur
 document.querySelectorAll('main .steps').forEach((ol,z)=>{if(ol.children.length<3)return;const key='etapes:'+location.pathname.split('/').pop()+(ol.id?'#'+ol.id:''),li=[...ol.children];let set=new Set();try{set=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
  const bar=document.createElement('p');bar.className='prog';bar.innerHTML='<span role="status"></span><i></i>';ol.before(bar);
@@ -14,8 +14,13 @@ document.querySelectorAll('main .steps').forEach((ol,z)=>{if(ol.children.length<
 const fillV=()=>{for(const d of document.querySelectorAll('[data-repo]'))if(!d.done&&d.offsetParent){d.done=1;const key='version:'+d.dataset.repo,put=t=>{if(/^v?\d[\w.-]*$/.test(t))d.textContent=t.replace(/^v/,'')};let c=null;try{c=JSON.parse(localStorage.getItem(key))}catch{}
  if(c&&Date.now()-c.d<216e5){put(c.t);continue}
  fetch('https://api.github.com/repos/Dujonkev/'+d.dataset.repo+'/releases/latest').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;put(j.tag_name);try{localStorage.setItem(key,JSON.stringify({t:j.tag_name,d:Date.now()}))}catch{}}).catch(()=>{})}};
-// Filtres des intégrations
-for(const b of document.querySelectorAll('.filtres button'))b.onclick=()=>{for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);for(const c of document.querySelectorAll('.card[data-cat]'))c.hidden=!!b.dataset.f&&c.dataset.cat!==b.dataset.f;fillV()};
+// Filtres et recherche des intégrations
+const cards=[...document.querySelectorAll('.card[data-cat]')],search=$('#integration-search'),count=$('#integration-count');
+let category='';
+const updateCards=()=>{const q=(search?.value||'').trim().toLocaleLowerCase('fr');let visible=0;cards.forEach(c=>{const matchCat=!category||c.dataset.cat===category,matchText=!q||c.textContent.toLocaleLowerCase('fr').includes(q);const show=matchCat&&matchText;c.hidden=!show;if(show)visible++});if(count)count.textContent=visible+' / '+cards.length+' intégrations affichées'+(q?' · recherche active':'');let empty=$('.empty-results');if(!visible&&!empty){empty=document.createElement('p');empty.className='empty-results';empty.textContent='Aucune intégration ne correspond. Essaie un autre mot-clé ou une autre catégorie.';$('.grid')?.append(empty)}if(empty)empty.hidden=!!visible;fillV()};
+for(const b of document.querySelectorAll('.filtres button'))b.onclick=()=>{category=b.dataset.f||'';for(const x of b.parentNode.children)x.setAttribute('aria-pressed',String(x===b));updateCards()};
+search?.addEventListener('input',updateCards);
+updateCards();
 // Copier le lien
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{const t=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Lien copié'}catch{b.textContent=b.dataset.copy}setTimeout(()=>b.textContent=t,2500)};
 // Navigation de l'aperçu en une seule page
